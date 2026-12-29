@@ -4,6 +4,7 @@
 #include "Inputs.hpp"
 #include "IrReceiver.hpp"
 #include "Preamp.hpp"
+#include "Sleep.hpp"
 #include "main.h"
 
 extern "C" {
@@ -16,6 +17,9 @@ namespace {
 
 constexpr uint32_t kConfigAddress = 0;
 constexpr uint32_t kButtonSampleMs = 10;
+// Time awake after the last event. Must exceed the debounce history (80 ms) and every
+// interval measured by Preamp between events (300 ms), because time stops in STOP mode.
+constexpr uint32_t kAwakeMs = 400;
 
 // EEPROM layout, unchanged from the original C firmware.
 struct StoredConfig {
@@ -83,11 +87,22 @@ preamp::PressDetector powerButton(0xF0);
 preamp::PressDetector remoteIn(0xFC);
 uint32_t lastTick = 0;
 uint32_t lastButtonSample = 0;
+uint32_t lastActivity = 0;
+uint16_t lastInputCount = 0;
+uint16_t lastVolumeCount = 0;
+volatile bool pinActivity = false;  // set by the EXTI interrupts
 
 }  // namespace
 
+// Called by the CubeMX-generated EXTI handlers.
+extern "C" void HAL_GPIO_EXTI_Callback(uint16_t pin) {
+    pinActivity = true;
+    if (pin == IR_CONTROL_Pin) ir::onEdge();
+}
+
 void App_Init(void) {
     ir::init();  // also starts the cycle counter used by delayUs()
+    power::init();
     eeprom::init();
     controller.begin(loadSettings());
     HAL_TIM_Encoder_Start(&htim3, TIM_CHANNEL_ALL);
@@ -107,11 +122,25 @@ void App_Loop(void) {
         const bool remote = remoteIn.sample(isHigh(REMOTE_IN_GPIO_Port, REMOTE_IN_Pin));
         events.powerToggle = button || remote;
     }
-    events.inputDetents = inputEncoder.update(static_cast<uint16_t>(__HAL_TIM_GET_COUNTER(&htim3)));
-    events.volumeDetents = volumeEncoder.update(static_cast<uint16_t>(__HAL_TIM_GET_COUNTER(&htim4)));
+    const auto inputCount = static_cast<uint16_t>(__HAL_TIM_GET_COUNTER(&htim3));
+    const auto volumeCount = static_cast<uint16_t>(__HAL_TIM_GET_COUNTER(&htim4));
+    events.inputDetents = inputEncoder.update(inputCount);
+    events.volumeDetents = volumeEncoder.update(volumeCount);
     events.remote = ir::poll();
 
     controller.tick(events, now);
     writeOutputs(controller.outputs());
     if (controller.takeSaveRequest()) saveSettings(controller.settings());
+
+    if (pinActivity || inputCount != lastInputCount || volumeCount != lastVolumeCount) {
+        pinActivity = false;
+        lastInputCount = inputCount;
+        lastVolumeCount = volumeCount;
+        lastActivity = now;
+    }
+    if (now - lastActivity >= kAwakeMs && controller.canSleep() && powerButton.stable() &&
+        remoteIn.stable()) {
+        power::stop(pinActivity);
+        lastActivity = HAL_GetTick();
+    }
 }

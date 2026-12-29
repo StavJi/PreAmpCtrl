@@ -73,6 +73,7 @@ void Error_Handler(void);
 #define ENC1_B_GPIO_Port GPIOA
 #define PWR_BUTTON_Pin GPIO_PIN_0
 #define PWR_BUTTON_GPIO_Port GPIOB
+#define PWR_BUTTON_EXTI_IRQn EXTI0_IRQn
 #define PWR_LED_Pin GPIO_PIN_1
 #define PWR_LED_GPIO_Port GPIOB
 #define IR_CONTROL_Pin GPIO_PIN_10
@@ -109,6 +110,7 @@ void Error_Handler(void);
 #define PSU_ON_GPIO_Port GPIOB
 #define REMOTE_IN_Pin GPIO_PIN_9
 #define REMOTE_IN_GPIO_Port GPIOB
+#define REMOTE_IN_EXTI_IRQn EXTI9_5_IRQn
 
 /* USER CODE BEGIN Private defines */
 

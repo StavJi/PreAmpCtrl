@@ -25,9 +25,11 @@ struct Board {
     bool coils = false;
     int clicks[5] = {};
     int inputSwitches = 0;
+    int writes = 0;
     std::vector<int> levels;
 
     void write(uint16_t word) {
+        writes++;
         const uint16_t on = static_cast<uint16_t>(~word);
         int newInput = -1;
         for (int i = 0; i < 3; i++) {
@@ -50,7 +52,7 @@ struct Board {
         }
         if (level != before) levels.push_back(level);
     }
-    void clear() { levels.clear(); inputSwitches = 0; std::memset(clicks, 0, sizeof clicks); }
+    void clear() { levels.clear(); inputSwitches = 0; writes = 0; std::memset(clicks, 0, sizeof clicks); }
 };
 
 Board board;
@@ -268,10 +270,75 @@ void save() {
     CHECK(r.amp.takeSaveRequest());
 }
 
+// Every rest position, direction and wake-up channel, waking on the first edge of that
+// channel, as in Sleep.cpp.
+void wake_steps() {
+    const bool ch1[4] = {false, true, true, false};
+    const bool ch2[4] = {false, false, true, true};
+    for (int start = 0; start < 4; start++) {
+        for (int direction : {1, -1}) {
+            for (bool wakeOnCh1 : {true, false}) {
+                int p = start, moved = 0;
+                do {
+                    p = (p + direction) & 3;
+                    moved += direction;
+                } while (wakeOnCh1 ? ch1[p] == ch1[start] : ch2[p] == ch2[start]);
+                CHECK(quadratureSteps(ch1[start], ch2[start], ch1[p], ch2[p], wakeOnCh1) == moved);
+            }
+        }
+        CHECK(quadratureSteps(ch1[start], ch2[start], ch1[start], ch2[start], true) == 0);
+    }
+}
+
+void bus_traffic() {
+    Rig r;
+    r.on();
+    r.run(60000);
+    CHECK(board.writes == 0);
+    r.volume(1); r.run(1000);   // 10 -> 11: one coil on, off
+    CHECK(board.level == 11 && board.writes == 2);
+    board.clear();
+    r.volume(1); r.run(1000);   // 11 -> 12: attenuate, bypass, off
+    CHECK(board.level == 12 && board.writes == 3);
+    board.clear();
+    r.input(1); r.run(1000);    // selecting alone sends nothing
+    CHECK(board.writes == 0);
+}
+
+void sleep() {
+    Rig r;
+    r.run(100);
+    CHECK(r.amp.canSleep());                               // off
+    r.power(); r.run(500);
+    CHECK(!r.amp.canSleep());                              // starting
+    r.run(2000);
+    CHECK(r.amp.canSleep());                               // on and idle
+    r.volume(1); r.run(2900);
+    CHECK(!r.amp.canSleep());                              // not saved yet
+    r.run(200);
+    CHECK(r.amp.takeSaveRequest() && r.amp.canSleep());
+    r.input(1); r.run(1000);
+    CHECK(!r.amp.canSleep());                              // selection pending
+    r.input(-1); r.run(1);
+    CHECK(r.amp.canSleep());
+    r.ir(RemoteCode::PlayPause); r.run(1000);
+    CHECK(!r.amp.canSleep());                              // muted, LED blinks
+    r.ir(RemoteCode::PlayPause); r.run(1000);
+    CHECK(r.amp.canSleep());
+    r.power(); r.run(100);
+    CHECK(!r.amp.canSleep());                              // REMOTE_OUT pulse
+    r.run(2500);
+    r.amp.takeSaveRequest();
+    CHECK(r.amp.canSleep());
+    PressDetector p(0xF0);
+    CHECK(p.stable()); p.sample(false); CHECK(!p.stable());
+}
+
 #define T(name) {#name, name}
 const struct { const char* name; void (*run)(); } tests[] = {
     T(volume_steps), T(spin_speed), T(inputs), T(remote_frames), T(remote_repeat), T(transitions),
-    T(fast_spin), T(input_switch), T(input_return), T(mute), T(remote_volume), T(power), T(save)};
+    T(fast_spin), T(input_switch), T(input_return), T(mute), T(remote_volume), T(power), T(save),
+    T(wake_steps), T(bus_traffic), T(sleep)};
 
 }  // namespace
 

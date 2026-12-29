@@ -17,6 +17,13 @@ bool Preamp::takeSaveRequest() {
     return request;
 }
 
+bool Preamp::canSleep() const {
+    if (dirty_ || saveRequest_ || remotePulse_ || !relays_.settled()) return false;
+    if (state_ == State::Off) return true;
+    // Muted stays awake to blink the LED; there is no audio to disturb.
+    return state_ == State::On && !muted_ && selectedInput_ == settings_.input;
+}
+
 void Preamp::enter(State state, uint32_t now) {
     state_ = state;
     stateTime_ = now;

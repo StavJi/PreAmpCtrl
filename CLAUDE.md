@@ -27,12 +27,12 @@ A new test function must be added both to the table in `logic_tests.cpp` and to 
 
 The ST HAL and CMSIS are not in the repository. `cmake/st-libraries.cmake` downloads pinned versions at configure time, so the first configure of each preset needs internet access. CubeMX still generates a `Drivers/` folder; it is git-ignored and not used by the build. After changing the firmware package version in the `.ioc`, update the pinned commits as well. The `.ioc` still targets STM32CubeIDE, so CubeMX may create CubeIDE project files; they are git-ignored and do not know about `App/`. Build only with CMake.
 
-Pins, peripherals and interrupts are configured only in the `.ioc`; change them in CubeMX and regenerate, do not override them in `App/`. The IR decoder depends on IR_CONTROL being an EXTI on both edges with EXTI15_10 enabled, and the EEPROM driver on EEP_NSS starting high. EXTI events arrive through `HAL_GPIO_EXTI_Callback()` in `App/Hal/IrReceiver.cpp`.
+Pins, peripherals and interrupts are configured in the `.ioc`; change them in CubeMX and regenerate, do not override them in `App/`. The one exception is the encoder wake-up in `App/Hal/Sleep.cpp`, because CubeMX cannot assign EXTI to a timer pin. The IR decoder depends on IR_CONTROL being an EXTI on both edges with EXTI15_10 enabled, and the EEPROM driver on EEP_NSS starting high. EXTI events arrive through `HAL_GPIO_EXTI_Callback()` in `App/App.cpp`.
 
 ## Architecture
 
 - `App/Logic`: all behaviour, no HAL includes, time passed in as milliseconds. This is what the host tests cover.
-- `App/Hal`: EEPROM and IR receiver drivers.
+- `App/Hal`: EEPROM, IR receiver and STOP mode.
 - `App/App.cpp`: glue. Runs `Preamp::tick()` once per millisecond; nothing in the loop may block for long.
 
 `Preamp` is the controller (Off → Starting → On → Stopping). It turns events into a target for `RelaySequencer`, which works towards it without blocking. The invariants of `RelaySequencer` exist to avoid pops and are enforced by the board model in the tests:
@@ -48,6 +48,13 @@ Fast encoder turning uses steps of 2 or 4, which leave the low volume bits, and 
 Turning the input selector changes only the LED; the input switches after `kInputCommitMs` without movement.
 
 The IR decoder is fed with edge-to-edge times and ignores polarity. Aluminium Apple remotes send two frames for centre and play/pause, hence `kMuteLockoutMs`.
+
+To keep the audio path quiet, the processor enters STOP mode 400 ms after the last event when `Preamp::canSleep()` allows it, and the relay bus carries a word only when it changes. Consequences:
+
+- `HAL_GetTick()` stands still in STOP. Anything timed must make `canSleep()` return false, and intervals measured between events must be shorter than `kAwakeMs`.
+- Every new input needs a wake-up EXTI on both edges.
+- The encoder timers do not count in STOP. One phase per encoder wakes the processor (PA6/PB6 and PA7/PB7 share EXTI lines, so both phases are not possible) and `quadratureSteps()` reconstructs the missed counts.
+- Periodic wake-ups are avoided on purpose: they would modulate the supply current at an audible rate.
 
 Settings use the EEPROM layout of the original C firmware (volume, input, additive checksum at address 0) and are saved 3 s after the last change or at power off.
 

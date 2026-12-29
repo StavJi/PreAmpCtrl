@@ -13,7 +13,8 @@ constexpr uint8_t kNoInput = 0xFF;
 //    the louder of the old and new volume;
 //  - only relays that really change are pulsed;
 //  - the input relays only switch while the attenuator is at maximum;
-//  - going to and from silence is a short fade, one relay at a time.
+//  - going to and from silence is a short fade, one relay at a time;
+//  - a word is sent only when it differs from the last one, so the bus is silent at rest.
 // Call setTarget() at any time; a target that changes mid-transition is picked up when
 // the current transition ends.
 class RelaySequencer {
@@ -40,10 +41,12 @@ public:
 private:
     uint8_t wantedLevel() const;
     uint16_t idleWord() const;
+    void send(uint16_t word);
     void pulse(uint16_t coils, uint32_t now, uint32_t duration);
     void wait(uint32_t now, uint32_t duration);
 
     WriteWord write_;
+    uint16_t lastWord_ = 0;
     uint32_t waitStart_ = 0;
     uint32_t waitMs_ = 0;
     uint8_t targetInput_ = kNoInput;

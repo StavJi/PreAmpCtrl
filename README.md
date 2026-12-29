@@ -34,6 +34,10 @@ Mute zruší také každá změna hlasitosti.
 
 - Zvuk se připojí 1 s po zapnutí, až se ustálí zdroj. Při vypnutí se nejdřív ztlumí, pak se odpojí zdroj.
 - `REMOTE_OUT` dá při zapnutí a vypnutí pulz 2 s.
+- Aby procesor nerušil zvuk, 0,4 s po poslední události usne (režim STOP, všechny hodiny vypnuté).
+  Po změně hlasitosti nebo vstupu usne až po uložení, tedy asi za 3 s. Probudí ho enkodéry,
+  tlačítko napájení, `REMOTE_IN` nebo dálkový ovladač. Při mute nespí, protože bliká LED.
+- Do posuvného registru relé se posílají data jen při změně, jinak je sběrnice v klidu.
 - Hlasitost a vstup se ukládají do EEPROM 3 s po poslední změně a při vypnutí.
 
 ## Zapojení
@@ -88,7 +92,10 @@ cmake --build --preset Release                 # build/Release/PreAmpControler.e
 cmake --build --preset Release --target flash  # nahrání přes ST-Link
 ```
 
-Pro ladění použij preset `Debug`. Při prvním spuštění každého presetu si CMake stáhne knihovny HAL
+Procesor většinu času spí a přes SWD pak neodpovídá, proto se nahrává s připojením pod resetem.
+Programátor musí mít zapojený i signál NRST. Bez něj lze nahrávat jen krátce po probuzení.
+
+Pro ladění použij preset `Debug`, ve kterém zůstává ladicí rozhraní aktivní i ve spánku. Při prvním spuštění každého presetu si CMake stáhne knihovny HAL
 a CMSIS z GitHubu ST, takže je potřeba internet.
 
 ## Testy
@@ -118,7 +125,7 @@ Při změně verze balíčku STM32Cube FW_F1 uprav také verze v `cmake/st-libra
 | Cesta | Obsah |
 |---|---|
 | `App/Logic` | chování předzesilovače, bez závislosti na HAL |
-| `App/Hal` | ovladače EEPROM a IR přijímače |
+| `App/Hal` | EEPROM, IR přijímač a uspávání |
 | `App/App.cpp` | propojení logiky s hardwarem |
 | `Core`, `PreAmpControler.ioc` | kód a nastavení z CubeMX |
 | `cmake` | nastavení překladače a stažení knihoven ST |
@@ -131,4 +138,5 @@ Při změně verze balíčku STM32Cube FW_F1 uprav také verze v `cmake/st-libra
 | Rychlost otáčení pro větší kroky | `kFastMs`, `kMediumMs` | `VolumeSteps.hpp` |
 | Prodleva přepnutí vstupu | `kInputCommitMs` | `Preamp.hpp` |
 | Prodleva zvuku po zapnutí | `kPsuSettleMs` | `Preamp.hpp` |
+| Doba do usnutí | `kAwakeMs` | `../App.cpp` |
 | Délka pulzu relé | `kPulseMs`, `kFadeStepMs` | `RelaySequencer.hpp` |

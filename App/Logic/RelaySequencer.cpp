@@ -37,7 +37,14 @@ void RelaySequencer::begin() {
     input_ = kNoInput;
     levelKnown_ = false;
     coilsOn_ = false;
-    write_(idleWord());
+    lastWord_ = idleWord();
+    write_(lastWord_);  // the register content is unknown after power up
+}
+
+void RelaySequencer::send(uint16_t word) {
+    if (word == lastWord_) return;
+    lastWord_ = word;
+    write_(word);
 }
 
 void RelaySequencer::setTarget(uint8_t input, uint8_t volume) {
@@ -64,7 +71,7 @@ void RelaySequencer::wait(uint32_t now, uint32_t duration) {
 }
 
 void RelaySequencer::pulse(uint16_t coils, uint32_t now, uint32_t duration) {
-    write_(static_cast<uint16_t>(idleWord() & ~coils));
+    send(static_cast<uint16_t>(idleWord() & ~coils));
     coilsOn_ = true;
     wait(now, duration);
 }
@@ -105,17 +112,13 @@ void RelaySequencer::tick(uint32_t now) {
         return;
     }
 
-    if (coilsOn_) {
-        coilsOn_ = false;
-        write_(idleWord());
-    }
-
+    coilsOn_ = false;
     if (input_ != targetInput_) {  // level_ is 0 here, see wantedLevel()
         const bool open = input_ != kNoInput;
         input_ = open ? kNoInput : targetInput_;
-        write_(idleWord());
         wait(now, open ? kInputOpenMs : kInputSettleMs);
     }
+    send(idleWord());  // releases the coils and switches the input in one word
 }
 
 }  // namespace preamp

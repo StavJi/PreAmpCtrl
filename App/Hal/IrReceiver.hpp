@@ -7,6 +7,8 @@
 namespace ir {
 
 void init();
+// Called from the EXTI interrupt on every edge of the receiver output.
+void onEdge();
 // Next received code, or RemoteCode::None.
 preamp::RemoteCode poll();
 

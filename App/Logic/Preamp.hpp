@@ -47,6 +47,8 @@ public:
     const Outputs& outputs() const { return outputs_; }
     const Settings& settings() const { return settings_; }
     bool muted() const { return muted_; }
+    // Nothing is timed or in progress, so tick() may pause until the next event.
+    bool canSleep() const;
     // True once each time the settings should be stored.
     bool takeSaveRequest();
 

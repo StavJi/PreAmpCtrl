@@ -33,13 +33,7 @@ preamp::RemoteCode poll() {
     return code;
 }
 
-}  // namespace ir
-
-// Called by the CubeMX-generated EXTI handlers for every EXTI pin.
-extern "C" void HAL_GPIO_EXTI_Callback(uint16_t pin) {
-    using namespace ir;
-
-    if (pin != IR_CONTROL_Pin) return;
+void onEdge() {
     const uint32_t now = DWT->CYCCNT;
 
     const uint32_t width = (now - lastEdge) / (SystemCoreClock / 1000000U);
@@ -54,3 +48,5 @@ extern "C" void HAL_GPIO_EXTI_Callback(uint16_t pin) {
     queue[index] = code;
     head = next;
 }
+
+}  // namespace ir

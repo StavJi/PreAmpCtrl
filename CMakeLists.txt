@@ -23,6 +23,7 @@ add_executable(${PROJECT_NAME}
     App/App.cpp
     App/Hal/Eeprom.cpp
     App/Hal/IrReceiver.cpp
+    App/Hal/Sleep.cpp
     App/Logic/AppleRemote.cpp
     App/Logic/Preamp.cpp
     App/Logic/RelaySequencer.cpp)
