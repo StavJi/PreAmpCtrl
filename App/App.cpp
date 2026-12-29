@@ -1,0 +1,117 @@
+#include "App.h"
+
+#include "Eeprom.hpp"
+#include "Inputs.hpp"
+#include "IrReceiver.hpp"
+#include "Preamp.hpp"
+#include "main.h"
+
+extern "C" {
+extern SPI_HandleTypeDef hspi1;
+extern TIM_HandleTypeDef htim3;
+extern TIM_HandleTypeDef htim4;
+}
+
+namespace {
+
+constexpr uint32_t kConfigAddress = 0;
+constexpr uint32_t kButtonSampleMs = 10;
+
+// EEPROM layout, unchanged from the original C firmware.
+struct StoredConfig {
+    uint16_t volume;
+    uint8_t input;
+    uint8_t checksum;
+};
+static_assert(sizeof(StoredConfig) == 4);
+
+uint8_t checksum(const StoredConfig& c) {
+    return static_cast<uint8_t>((c.volume & 0xFF) + (c.volume >> 8) + c.input);
+}
+
+preamp::Settings loadSettings() {
+    StoredConfig stored;
+    if (!eeprom::read(kConfigAddress, reinterpret_cast<uint8_t*>(&stored), sizeof(stored)) ||
+        checksum(stored) != stored.checksum || stored.volume > preamp::kVolumeMax) {
+        return {};
+    }
+    return {static_cast<uint8_t>(stored.volume), stored.input};
+}
+
+void saveSettings(const preamp::Settings& settings) {
+    StoredConfig stored{settings.volume, settings.input, 0};
+    stored.checksum = checksum(stored);
+    eeprom::write(kConfigAddress, reinterpret_cast<const uint8_t*>(&stored), sizeof(stored));
+}
+
+void delayUs(uint32_t us) {
+    const uint32_t start = DWT->CYCCNT;
+    const uint32_t cycles = us * (SystemCoreClock / 1000000U);
+    while (DWT->CYCCNT - start < cycles) {
+    }
+}
+
+void writeRelayWord(uint16_t word) {
+    HAL_SPI_Transmit(&hspi1, reinterpret_cast<uint8_t*>(&word), 1, 10);
+    HAL_GPIO_WritePin(STROBE_GPIO_Port, STROBE_Pin, GPIO_PIN_SET);
+    delayUs(50);
+    HAL_GPIO_WritePin(STROBE_GPIO_Port, STROBE_Pin, GPIO_PIN_RESET);
+}
+
+void writePin(GPIO_TypeDef* port, uint16_t pin, bool high) {
+    HAL_GPIO_WritePin(port, pin, high ? GPIO_PIN_SET : GPIO_PIN_RESET);
+}
+
+void writeOutputs(const preamp::Outputs& out) {
+    writePin(PWR_LED_GPIO_Port, PWR_LED_Pin, out.powerLed);
+    writePin(PSU_ON_GPIO_Port, PSU_ON_Pin, !out.powerSupply);  // active low
+    writePin(REMOTE_OUT_GPIO_Port, REMOTE_OUT_Pin, out.remoteOut);
+    writePin(LED_CH1_GPIO_Port, LED_CH1_Pin, out.inputLed == 0);
+    writePin(LED_CH2_GPIO_Port, LED_CH2_Pin, out.inputLed == 1);
+    writePin(LED_CH3_GPIO_Port, LED_CH3_Pin, out.inputLed == 2);
+    writePin(LED_CH4_GPIO_Port, LED_CH4_Pin, false);  // there is no fourth input relay
+}
+
+bool isHigh(GPIO_TypeDef* port, uint16_t pin) {
+    return HAL_GPIO_ReadPin(port, pin) == GPIO_PIN_SET;
+}
+
+preamp::Preamp controller(writeRelayWord);
+preamp::DetentCounter inputEncoder;
+preamp::DetentCounter volumeEncoder;
+preamp::PressDetector powerButton(0xF0);
+preamp::PressDetector remoteIn(0xFC);
+uint32_t lastTick = 0;
+uint32_t lastButtonSample = 0;
+
+}  // namespace
+
+void App_Init(void) {
+    ir::init();  // also starts the cycle counter used by delayUs()
+    eeprom::init();
+    controller.begin(loadSettings());
+    HAL_TIM_Encoder_Start(&htim3, TIM_CHANNEL_ALL);
+    HAL_TIM_Encoder_Start(&htim4, TIM_CHANNEL_ALL);
+}
+
+// Runs the controller once per millisecond. Nothing in here may block for long.
+void App_Loop(void) {
+    const uint32_t now = HAL_GetTick();
+    if (now == lastTick) return;
+    lastTick = now;
+
+    preamp::Events events;
+    if (now - lastButtonSample >= kButtonSampleMs) {
+        lastButtonSample = now;
+        const bool button = powerButton.sample(isHigh(PWR_BUTTON_GPIO_Port, PWR_BUTTON_Pin));
+        const bool remote = remoteIn.sample(isHigh(REMOTE_IN_GPIO_Port, REMOTE_IN_Pin));
+        events.powerToggle = button || remote;
+    }
+    events.inputDetents = inputEncoder.update(static_cast<uint16_t>(__HAL_TIM_GET_COUNTER(&htim3)));
+    events.volumeDetents = volumeEncoder.update(static_cast<uint16_t>(__HAL_TIM_GET_COUNTER(&htim4)));
+    events.remote = ir::poll();
+
+    controller.tick(events, now);
+    writeOutputs(controller.outputs());
+    if (controller.takeSaveRequest()) saveSettings(controller.settings());
+}

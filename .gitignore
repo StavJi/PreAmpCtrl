@@ -1,0 +1,9 @@
+/build/
+/Debug/
+/Release/
+/.vscode/
+/.settings/
+/.cproject
+/.project
+*.launch
+/Drivers/
