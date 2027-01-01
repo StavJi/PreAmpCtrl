@@ -8,8 +8,9 @@ Repozitář obsahuje i [návrh desky](#hardware) pro EAGLE.
 
 ![Řídicí deska On-Off IV](hardware/img/deska_horni.png)
 
-> **Stav:** první verze po přepisu z C. Logika je pokrytá testy na PC, na skutečné desce zatím
-> ověřená není. Při prvním zapnutí začni s nízkou hlasitostí.
+> **Stav:** první verze po přepisu z C. Logika je pokrytá testy na PC. Na skutečné desce jsou vyzkoušené
+> ovládání, Apple Remote A1294, ukládání, vstupy a hlasitost, zatím ne `REMOTE_IN` a `REMOTE_OUT`.
+> Při prvním zapnutí začni s nízkou hlasitostí.
 
 ## Ovládání
 
@@ -256,8 +257,9 @@ Zjištěno kontrolou schématu, desky a katalogových listů, ne měřením.
 7. **Objednací čísla v atributech nesedí s hodnotami.** R39 má být 0 Ω, ale uvedený WCR1206-9K1FI
    je 9,1 kΩ. Kondenzátory C26, C27, C29, C40, C58, C61, C63 a C67 mají čísla pro 1206, na desce je 0805.
    TVS1 a TVS2 mají uvedený SMCJ12CA místo SMCJ5CA. Objednávej podle tabulky níže.
-8. **Bity relé a přepínač mkVII.** Deska Input Selector mkVII má vstup 1 na bitu 6, 8 dB na bitech 5
-   a 4 a 16 dB na bitech 3 a 2. Firmware používá jiné rozložení, viz [Relé](#relé). Ostatní bity souhlasí.
+8. **Bity relé a schéma mkVII.** Schéma desky Input Selector mkVII má vstup 1 na bitu 6, 8 dB na bitech 5
+   a 4 a 16 dB na bitech 3 a 2. Postavená deska se od něj liší a odpovídá firmwaru, viz [Relé](#relé).
+   U jiného kusu to před připojením ověř. Ostatní bity souhlasí.
 
 ### Seznam součástek
 

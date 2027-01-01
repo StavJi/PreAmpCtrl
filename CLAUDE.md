@@ -77,7 +77,7 @@ Two related boards live in their own repositories (also EAGLE, Czech documentati
 - [input_selector](https://github.com/StavJi/input_selector) (Input Selector mkVII): the relay board on `CON2`, two 74HC595 with input and attenuator relays. Its `docs/DOKUMENTACE.md` has the bit table and the timing rules for firmware.
 - [PreAmpPSU](https://github.com/StavJi/PreAmpPSU) (ozreg III): mains supply. 5 V standby is always on (`K3` to `K2`); PSU_ON through `CON1` switches the transformers, including the 8 V that feeds `K5` and the analog part of the relay board. `K12` there has + on pin 1, `K5` here has + on pin 2, so that cable is not 1:1.
 
-The mkVII schematic and its documentation disagree with the built relay board in bits 3-6. The owner measured the board with a continuity tester (2027-01-01) and reported that it matches the firmware, so do not "fix" `RelaySequencer.cpp` to match the schematic. The input LEDs on the relay board confirm the input bits; the attenuator steps have not been checked by ear or measurement yet.
+The mkVII schematic and its documentation disagree with the built relay board in bits 3-6. The owner measured the board with a continuity tester (2027-01-01) and reported that it matches the firmware, so do not "fix" `RelaySequencer.cpp` to match the schematic. The input LEDs on the relay board confirm the input bits, and the original C firmware used the same map.
 
 | Bit | Firmware and built board | mkVII schematic |
 |---|---|---|
@@ -86,4 +86,4 @@ The mkVII schematic and its documentation disagree with the built relay board in
 | 5 | 8 dB bypass | 8 dB attenuate |
 | 6 | 8 dB attenuate | input 1 |
 
-Verified on the real board (2027-01-01): power button, PSU relay, input encoder and LEDs, saving settings, Apple Remote A1294 including wake-up from STOP, input relays; attenuator relays click. Not yet verified: audio, correct attenuation steps, `REMOTE_IN` and `REMOTE_OUT`.
+Verified on the real board (2027-01-01): power button, PSU relay, input encoder and LEDs, saving settings, Apple Remote A1294 including wake-up from STOP, power on/off by holding Menu, input relays, volume (by the owner's impression, attenuation not measured). Not yet verified: `REMOTE_IN` and `REMOTE_OUT`.
