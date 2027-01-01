@@ -69,8 +69,7 @@ void stop(const volatile bool& cancel) {
     TIM3->CR1 &= ~TIM_CR1_CEN;
     TIM4->CR1 &= ~TIM_CR1_CEN;
 
-    // ENC1_BUTTON has no interrupt handler; its pending flag would prevent STOP.
-    EXTI->PR = kEncoderLines | ENC1_BUTTON_Pin;
+    EXTI->PR = kEncoderLines;
     EXTI->IMR |= kEncoderLines;
     const Phases inputBefore = inputEncoder();
     const Phases volumeBefore = volumeEncoder();

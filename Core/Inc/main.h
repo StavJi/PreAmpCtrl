@@ -61,6 +61,7 @@ void Error_Handler(void);
 #define LED_CH4_GPIO_Port GPIOA
 #define ENC1_BUTTON_Pin GPIO_PIN_2
 #define ENC1_BUTTON_GPIO_Port GPIOA
+#define ENC1_BUTTON_EXTI_IRQn EXTI2_IRQn
 #define LED_CH3_Pin GPIO_PIN_3
 #define LED_CH3_GPIO_Port GPIOA
 #define LED_CH2_Pin GPIO_PIN_4

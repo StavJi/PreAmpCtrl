@@ -66,6 +66,7 @@ struct Rig {
     void run(int ms) { while (ms--) send({}); }
     void power() { Events e; e.powerToggle = true; send(e); }
     void on() { power(); run(2500); CHECK(board.level == amp.settings().volume); board.clear(); }
+    void muteButton() { Events e; e.muteToggle = true; send(e); }
     void volume(int d) { Events e; e.volumeDetents = d; send(e); }
     void input(int d) { Events e; e.inputDetents = d; send(e); }
     void ir(RemoteCode c) { Events e; e.remote = c; send(e); }
@@ -214,6 +215,23 @@ void mute() {
     r.run(500);
     r.ir(RemoteCode::PlayPause); r.run(300);
     r.volume(1); r.run(300);
+    CHECK(!r.amp.muted() && board.level == 11);
+}
+
+void mute_button() {
+    Rig r;
+    r.muteButton(); r.run(500);                            // ignored when off
+    CHECK(!r.amp.muted());
+    r.on();
+    r.muteButton(); r.run(500);
+    CHECK(r.amp.muted() && board.level == 0 && board.input == -1);
+    r.muteButton(); r.run(500);
+    CHECK(!r.amp.muted() && board.level == 10 && board.input == 0);
+    r.muteButton(); r.run(500);
+    r.ir(RemoteCode::PlayPause); r.run(500);               // the remote can cancel it
+    CHECK(!r.amp.muted() && board.level == 10);
+    r.muteButton(); r.run(500);
+    r.volume(1); r.run(500);
     CHECK(!r.amp.muted() && board.level == 11);
 }
 
@@ -368,7 +386,7 @@ void sleep() {
 #define T(name) {#name, name}
 const struct { const char* name; void (*run)(); } tests[] = {
     T(volume_steps), T(spin_speed), T(inputs), T(remote_frames), T(remote_repeat), T(transitions),
-    T(fast_spin), T(input_switch), T(input_return), T(mute), T(remote_volume), T(power), T(remote_power), T(save),
+    T(fast_spin), T(input_switch), T(input_return), T(mute), T(mute_button), T(remote_volume), T(power), T(remote_power), T(save),
     T(wake_steps), T(bus_traffic), T(sleep)};
 
 }  // namespace

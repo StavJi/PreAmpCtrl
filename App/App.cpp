@@ -85,6 +85,8 @@ preamp::DetentCounter inputEncoder;
 preamp::DetentCounter volumeEncoder;
 preamp::PressDetector powerButton(0xF0);
 preamp::PressDetector remoteIn(0xFC);
+preamp::PressDetector inputEncoderButton(0xF0);
+preamp::PressDetector volumeEncoderButton(0xF0);
 uint32_t lastTick = 0;
 uint32_t lastButtonSample = 0;
 uint32_t lastActivity = 0;
@@ -121,6 +123,11 @@ void App_Loop(void) {
         const bool button = powerButton.sample(isHigh(PWR_BUTTON_GPIO_Port, PWR_BUTTON_Pin));
         const bool remote = remoteIn.sample(isHigh(REMOTE_IN_GPIO_Port, REMOTE_IN_Pin));
         events.powerToggle = button || remote;
+        const bool mute1 =
+            inputEncoderButton.sample(isHigh(ENC1_BUTTON_GPIO_Port, ENC1_BUTTON_Pin));
+        const bool mute2 =
+            volumeEncoderButton.sample(isHigh(ENC2_BUTTON_GPIO_Port, ENC2_BUTTON_Pin));
+        events.muteToggle = mute1 || mute2;
     }
     const auto inputCount = static_cast<uint16_t>(__HAL_TIM_GET_COUNTER(&htim3));
     const auto volumeCount = static_cast<uint16_t>(__HAL_TIM_GET_COUNTER(&htim4));
@@ -139,7 +146,7 @@ void App_Loop(void) {
         lastActivity = now;
     }
     if (now - lastActivity >= kAwakeMs && controller.canSleep() && powerButton.stable() &&
-        remoteIn.stable()) {
+        remoteIn.stable() && inputEncoderButton.stable() && volumeEncoderButton.stable()) {
         power::stop(pinActivity);
         lastActivity = HAL_GetTick();
     }

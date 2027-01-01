@@ -458,12 +458,12 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin : ENC1_BUTTON_Pin */
   GPIO_InitStruct.Pin = ENC1_BUTTON_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING_FALLING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(ENC1_BUTTON_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : PWR_BUTTON_Pin REMOTE_IN_Pin */
-  GPIO_InitStruct.Pin = PWR_BUTTON_Pin|REMOTE_IN_Pin;
+  /*Configure GPIO pins : PWR_BUTTON_Pin ENC2_BUTTON_Pin REMOTE_IN_Pin */
+  GPIO_InitStruct.Pin = PWR_BUTTON_Pin|ENC2_BUTTON_Pin|REMOTE_IN_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING_FALLING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
@@ -481,12 +481,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(IR_CONTROL_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : ENC2_BUTTON_Pin */
-  GPIO_InitStruct.Pin = ENC2_BUTTON_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(ENC2_BUTTON_GPIO_Port, &GPIO_InitStruct);
-
   /*Configure GPIO pin : PSU_ON_Pin */
   GPIO_InitStruct.Pin = PSU_ON_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
@@ -497,6 +491,9 @@ static void MX_GPIO_Init(void)
   /* EXTI interrupt init*/
   HAL_NVIC_SetPriority(EXTI0_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(EXTI0_IRQn);
+
+  HAL_NVIC_SetPriority(EXTI2_IRQn, 5, 0);
+  HAL_NVIC_EnableIRQ(EXTI2_IRQn);
 
   HAL_NVIC_SetPriority(EXTI9_5_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);

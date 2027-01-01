@@ -15,6 +15,7 @@ struct Settings {
 
 struct Events {
     bool powerToggle = false;
+    bool muteToggle = false;
     int inputDetents = 0;
     int volumeDetents = 0;
     RemoteCode remote = RemoteCode::None;
@@ -59,6 +60,7 @@ private:
     bool menuHeld(RemoteCode code, uint32_t now);
     void handleRemote(RemoteCode code, uint32_t now);
     void pressButton(RemoteCode button, uint32_t now);
+    void toggleMute(uint32_t now);
     void changeVolume(int direction, uint8_t step, uint32_t now);
     void selectInput(int direction, uint32_t now);
     void markDirty(uint32_t now);

@@ -60,7 +60,7 @@ To keep the audio path quiet, the processor enters STOP mode 400 ms after the la
 
 Settings use the EEPROM layout of the original C firmware (volume, input, additive checksum at address 0) and are saved 3 s after the last change or at power off.
 
-PSU_ON is active low. Inputs are 0-based in code, 1-based in pin names. LED_CH4 has no matching input relay. ADC1, USART1 and the encoder push-buttons are configured but unused.
+PSU_ON is active low. Inputs are 0-based in code, 1-based in pin names. LED_CH4 has no matching input relay. Both encoder push-buttons toggle mute. ADC1 and USART1 are configured but unused.
 
 ## Hardware and documentation
 

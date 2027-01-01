@@ -19,6 +19,7 @@ Repozitář obsahuje i [návrh desky](#hardware) pro EAGLE.
 | Tlačítko napájení, vstup `REMOTE_IN` | zapnutí a vypnutí |
 | Enkodér hlasitosti | 31 úrovní po 2 dB; při rychlém otáčení kroky 4 a 8 dB |
 | Enkodér vstupů | výběr vstupu; hned se změní LED, vstup se přepne po 3 s bez pohybu |
+| Stisk kteréhokoli enkodéru | mute (LED vstupu bliká), dalším stiskem se zruší |
 
 ### Apple Remote
 
@@ -39,7 +40,7 @@ Mute zruší také každá změna hlasitosti. Ve vypnutém stavu reaguje předze
 - Zvuk se připojí 1 s po zapnutí, až se ustálí zdroj. Při vypnutí se nejdřív ztlumí, pak se odpojí zdroj.
 - `REMOTE_OUT` dá při zapnutí a vypnutí pulz 2 s.
 - Aby procesor nerušil zvuk, 0,4 s po poslední události usne (režim STOP, všechny hodiny vypnuté).
-  Po změně hlasitosti nebo vstupu usne až po uložení, tedy asi za 3 s. Probudí ho enkodéry,
+  Po změně hlasitosti nebo vstupu usne až po uložení, tedy asi za 3 s. Probudí ho enkodéry a jejich tlačítka,
   tlačítko napájení, `REMOTE_IN` nebo dálkový ovladač. Při mute nespí, protože bliká LED.
 - Do posuvného registru relé se posílají data jen při změně, jinak je sběrnice v klidu.
 - Hlasitost a vstup se ukládají do EEPROM 3 s po poslední změně a při vypnutí.
@@ -56,12 +57,13 @@ Mute zruší také každá změna hlasitosti. Ve vypnutém stavu reaguje předze
 | `LED_CH1` až `LED_CH4` | PA5, PA4, PA3, PA1 | čtvrtá LED se nepoužívá |
 | Enkodér vstupů A, B | PA6, PA7 | TIM3 |
 | Enkodér hlasitosti B, A | PB6, PB7 | TIM4 |
+| Tlačítka enkodérů vstupů, hlasitosti | PA2, PB11 | aktivní v nule |
 | `IR_CONTROL` | PB10 | demodulační IR přijímač 38 kHz, na polaritě výstupu nezáleží |
 | Relé `SCL`, `DATA`, `STROBE` | PB3, PB5, PA11 | posuvný registr, SPI1 |
 | EEPROM `NSS`, `SCK`, `MISO`, `MOSI` | PB12, PB13, PB14, PB15 | M95M01, SPI2 |
 | SWDIO, SWCLK | PA13, PA14 | programování a ladění |
 
-Tlačítka enkodérů (PA2, PB11), UART (PA9, PA10) a ADC (PA0) jsou nastavené, ale firmware je nepoužívá.
+UART (PA9, PA10) a ADC (PA0) jsou nastavené, ale firmware je nepoužívá.
 
 ### Relé
 

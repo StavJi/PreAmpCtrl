@@ -69,6 +69,7 @@ void Preamp::tick(const Events& events, uint32_t now) {
             selectInput(inputDirection, now);
         }
         handleRemote(events.remote, now);
+        if (events.muteToggle) toggleMute(now);
 
         if (selectedInput_ != settings_.input && now - selectTime_ >= kInputCommitMs) {
             settings_.input = selectedInput_;
@@ -93,6 +94,12 @@ void Preamp::tick(const Events& events, uint32_t now) {
     }
 
     updateOutputs(now);
+}
+
+void Preamp::toggleMute(uint32_t now) {
+    if (now - muteTime_ < kMuteLockoutMs) return;
+    muted_ = !muted_;
+    muteTime_ = now;
 }
 
 void Preamp::changeVolume(int direction, uint8_t step, uint32_t now) {
@@ -154,12 +161,7 @@ void Preamp::pressButton(RemoteCode button, uint32_t now) {
     case RemoteCode::Down: changeVolume(-1, step, now); break;
     case RemoteCode::Right: selectInput(1, now); break;
     case RemoteCode::Left: selectInput(-1, now); break;
-    case RemoteCode::PlayPause:
-        if (now - muteTime_ >= kMuteLockoutMs) {
-            muted_ = !muted_;
-            muteTime_ = now;
-        }
-        break;
+    case RemoteCode::PlayPause: toggleMute(now); break;
     default: break;
     }
 }

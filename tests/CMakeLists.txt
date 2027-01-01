@@ -12,7 +12,7 @@ add_executable(logic_tests logic_tests.cpp
 target_include_directories(logic_tests PRIVATE ${LOGIC})
 
 foreach(name volume_steps spin_speed inputs remote_frames remote_repeat transitions
-        fast_spin input_switch input_return mute remote_volume power remote_power save
+        fast_spin input_switch input_return mute mute_button remote_volume power remote_power save
         wake_steps bus_traffic sleep)
     add_test(NAME ${name} COMMAND logic_tests ${name})
 endforeach()
