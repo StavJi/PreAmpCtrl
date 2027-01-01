@@ -18,7 +18,7 @@ Repozitář obsahuje i [návrh desky](#hardware) pro EAGLE.
 |---|---|
 | Tlačítko napájení, vstup `REMOTE_IN` | zapnutí a vypnutí |
 | Enkodér hlasitosti | 31 úrovní po 2 dB; při rychlém otáčení kroky 4 a 8 dB |
-| Enkodér vstupů | výběr vstupu; hned se změní LED, vstup se přepne po 1,5 s bez pohybu |
+| Enkodér vstupů | výběr vstupu; hned se změní LED, vstup se přepne po 3 s bez pohybu |
 
 ### Apple Remote
 

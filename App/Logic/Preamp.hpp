@@ -31,7 +31,7 @@ struct Outputs {
 class Preamp {
 public:
     static constexpr uint32_t kPsuSettleMs = 1000;     // supply on -> audio on
-    static constexpr uint32_t kInputCommitMs = 1500;   // selector idle -> input switched
+    static constexpr uint32_t kInputCommitMs = 3000;   // selector idle -> input switched
     static constexpr uint32_t kSaveDelayMs = 3000;     // last change -> EEPROM write
     static constexpr uint32_t kRemoteOutMs = 2000;     // REMOTE_OUT pulse on power on/off
     static constexpr uint32_t kMuteLockoutMs = 300;    // aluminium remote sends two frames

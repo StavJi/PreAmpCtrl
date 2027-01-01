@@ -185,9 +185,9 @@ void fast_spin() {
 void input_switch() {
     Rig r;
     r.on();
-    r.input(1); r.run(1000);
+    r.input(1); r.run(2500);
     CHECK(r.amp.outputs().inputLed == 1 && board.input == 0);
-    r.input(1); r.run(1400);
+    r.input(1); r.run(2900);  // the delay starts again
     CHECK(r.amp.outputs().inputLed == 2 && board.input == 0 && board.inputSwitches == 0);
     r.run(500);
     CHECK(board.input == 2 && board.level == 10);
@@ -197,8 +197,8 @@ void input_switch() {
 void input_return() {
     Rig r;
     r.on();
-    r.input(1); r.run(500);
-    r.input(-1); r.run(3000);
+    r.input(1); r.run(2500);
+    r.input(-1); r.run(5000);
     CHECK(board.input == 0 && board.inputSwitches == 0 && board.levels.empty());
 }
 
@@ -230,7 +230,7 @@ void remote_volume() {
     r.ir(RemoteCode::Repeat); r.run(109);  // stale repeat
     CHECK(board.level == 18);
     r.ir(RemoteCode::Right); r.run(109);
-    r.ir(RemoteCode::Repeat); r.run(2000);  // selection does not repeat
+    r.ir(RemoteCode::Repeat); r.run(3500);  // selection does not repeat
     CHECK(board.input == 1);
 }
 
