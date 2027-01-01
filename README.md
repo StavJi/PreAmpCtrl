@@ -29,9 +29,9 @@ Ovladač se nepáruje, firmware reaguje na kterýkoli.
 | + / − | hlasitost, lze podržet |
 | vlevo / vpravo | výběr vstupu |
 | prostřední, play/pause | mute (LED vstupu bliká) |
-| Menu | bez funkce |
+| Menu, podržet 1 s | zapnutí a vypnutí; krátký stisk nedělá nic |
 
-Mute zruší také každá změna hlasitosti.
+Mute zruší také každá změna hlasitosti. Ve vypnutém stavu reaguje předzesilovač jen na podržené Menu.
 
 ### Další chování
 
@@ -340,6 +340,7 @@ Zjištěno kontrolou schématu, desky a katalogových listů, ne měřením.
 |---|---|---|
 | Rychlost otáčení pro větší kroky | `kFastMs`, `kMediumMs` | `VolumeSteps.hpp` |
 | Prodleva přepnutí vstupu | `kInputCommitMs` | `Preamp.hpp` |
+| Podržení Menu pro zapnutí a vypnutí | `kPowerHoldMs` | `Preamp.hpp` |
 | Prodleva zvuku po zapnutí | `kPsuSettleMs` | `Preamp.hpp` |
 | Doba do usnutí | `kAwakeMs` | `../App.cpp` |
 | Délka pulzu relé | `kPulseMs`, `kFadeStepMs` | `RelaySequencer.hpp` |

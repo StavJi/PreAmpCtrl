@@ -35,7 +35,8 @@ void Preamp::markDirty(uint32_t now) {
 }
 
 void Preamp::tick(const Events& events, uint32_t now) {
-    if (events.powerToggle && state_ != State::Stopping) {
+    const bool powerToggle = menuHeld(events.remote, now) || events.powerToggle;
+    if (powerToggle && state_ != State::Stopping) {
         if (state_ == State::Off) {
             muted_ = false;
             selectedInput_ = settings_.input;
@@ -106,6 +107,23 @@ void Preamp::changeVolume(int direction, uint8_t step, uint32_t now) {
 void Preamp::selectInput(int direction, uint32_t now) {
     selectedInput_ = static_cast<uint8_t>((selectedInput_ + kInputCount + direction) % kInputCount);
     selectTime_ = now;
+}
+
+// True once per press, when Menu has been held for kPowerHoldMs. Works in every state. The
+// repeat codes keep the processor awake, so the time is measured correctly when off too.
+bool Preamp::menuHeld(RemoteCode code, uint32_t now) {
+    if (code == RemoteCode::None) return false;
+    if (code == RemoteCode::Menu) {
+        menuDown_ = true;
+        menuPressTime_ = menuLastTime_ = now;
+        return false;
+    }
+    if (code != RemoteCode::Repeat || now - menuLastTime_ > kRemoteHoldMs) menuDown_ = false;
+    if (!menuDown_) return false;
+    menuLastTime_ = now;
+    if (now - menuPressTime_ < kPowerHoldMs) return false;
+    menuDown_ = false;  // once per press
+    return true;
 }
 
 void Preamp::handleRemote(RemoteCode code, uint32_t now) {

@@ -19,7 +19,9 @@ ctest --test-dir build/tests -C Debug --output-on-failure
 ctest --test-dir build/tests -C Debug -R fast_spin   # single test
 ```
 
-A new test function must be added both to the table in `logic_tests.cpp` and to the list in `tests/CMakeLists.txt`.
+A new test function must be added both to the table in `logic_tests.cpp` and to the list in `tests/CMakeLists.txt`. `App/` sources are listed explicitly, not globbed: add a new `.cpp` to the root `CMakeLists.txt` and, if it is in `App/Logic`, to `tests/CMakeLists.txt` too.
+
+Flashing connects under reset because the sleeping processor does not answer on SWD, so the ST-Link needs NRST wired. Debug on hardware with the `Debug` preset; only it keeps the debug interface alive in STOP.
 
 ## CubeMX-generated code
 
@@ -59,3 +61,29 @@ To keep the audio path quiet, the processor enters STOP mode 400 ms after the la
 Settings use the EEPROM layout of the original C firmware (volume, input, additive checksum at address 0) and are saved 3 s after the last change or at power off.
 
 PSU_ON is active low. Inputs are 0-based in code, 1-based in pin names. LED_CH4 has no matching input relay. ADC1, USART1 and the encoder push-buttons are configured but unused.
+
+## Hardware and documentation
+
+The READMEs are in Czech; keep them that way. The root `README.md` describes user-visible behaviour, pinout, relay bits and tunable constants, so update it when those change. Its Hardware section largely duplicates `hardware/README.md`; change both.
+
+`hardware/` holds the EAGLE 7.6 design of the control board (On-Off IV). Traps when comparing it with the firmware:
+
+- The EAGLE files still contain two errors that were fixed by hand on the built board: the IC1 tab shorted to GND, and ENC1 phase A swapped with its push-button. The firmware pinout matches the fixed board.
+- LED net names in the schematic are numbered differently from `LED_CHx` in the firmware.
+- The 16 MHz crystal is fitted but not used.
+
+Two related boards live in their own repositories (also EAGLE, Czech documentation):
+
+- [input_selector](https://github.com/StavJi/input_selector) (Input Selector mkVII): the relay board on `CON2`, two 74HC595 with input and attenuator relays. Its `docs/DOKUMENTACE.md` has the bit table and the timing rules for firmware.
+- [PreAmpPSU](https://github.com/StavJi/PreAmpPSU) (ozreg III): mains supply. 5 V standby is always on (`K3` to `K2`); PSU_ON through `CON1` switches the transformers, including the 8 V that feeds `K5` and the analog part of the relay board. `K12` there has + on pin 1, `K5` here has + on pin 2, so that cable is not 1:1.
+
+The mkVII schematic and its documentation disagree with the built relay board in bits 3-6. The owner measured the board with a continuity tester (2027-01-01) and reported that it matches the firmware, so do not "fix" `RelaySequencer.cpp` to match the schematic. The input LEDs on the relay board confirm the input bits; the attenuator steps have not been checked by ear or measurement yet.
+
+| Bit | Firmware and built board | mkVII schematic |
+|---|---|---|
+| 3 | input 1 | 16 dB attenuate |
+| 4 | 16 dB attenuate | 8 dB bypass |
+| 5 | 8 dB bypass | 8 dB attenuate |
+| 6 | 8 dB attenuate | input 1 |
+
+Verified on the real board (2027-01-01): power button, PSU relay, input encoder and LEDs, saving settings, Apple Remote A1294 including wake-up from STOP, input relays; attenuator relays click. Not yet verified: audio, correct attenuation steps, `REMOTE_IN` and `REMOTE_OUT`.

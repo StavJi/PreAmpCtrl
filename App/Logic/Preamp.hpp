@@ -36,6 +36,7 @@ public:
     static constexpr uint32_t kRemoteOutMs = 2000;     // REMOTE_OUT pulse on power on/off
     static constexpr uint32_t kMuteLockoutMs = 300;    // aluminium remote sends two frames
     static constexpr uint32_t kRemoteHoldMs = 250;     // max. gap between repeat codes
+    static constexpr uint32_t kPowerHoldMs = 1000;     // Menu held -> power on/off
     static constexpr uint32_t kMuteBlinkMs = 500;
     static constexpr uint8_t kFastAfterRepeats = 6;    // held volume button speeds up
 
@@ -55,6 +56,7 @@ public:
 private:
     enum class State : uint8_t { Off, Starting, On, Stopping };
 
+    bool menuHeld(RemoteCode code, uint32_t now);
     void handleRemote(RemoteCode code, uint32_t now);
     void pressButton(RemoteCode button, uint32_t now);
     void changeVolume(int direction, uint8_t step, uint32_t now);
@@ -79,6 +81,10 @@ private:
     RemoteCode heldButton_ = RemoteCode::None;
     uint32_t remoteTime_ = 0;
     uint8_t repeats_ = 0;
+
+    bool menuDown_ = false;
+    uint32_t menuPressTime_ = 0;
+    uint32_t menuLastTime_ = 0;
 
     bool dirty_ = false;
     bool saveRequest_ = false;

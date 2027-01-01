@@ -257,6 +257,37 @@ void power() {
     CHECK(!r.amp.outputs().powerSupply && board.input == -1);
 }
 
+void remote_power() {
+    Rig r;
+    const auto repeat = [&](int count) {
+        while (count--) { r.ir(RemoteCode::Repeat); r.run(107); }
+    };
+    const auto on = [&] { return r.amp.outputs().powerLed; };
+    repeat(20);                                            // no Menu before the repeats
+    CHECK(!on());
+    r.ir(RemoteCode::Menu); r.run(107); repeat(8);         // released too early
+    CHECK(!on());
+    r.run(2000); repeat(5);                                // stale repeats
+    CHECK(!on());
+    r.ir(RemoteCode::Menu); r.run(107); repeat(8);
+    CHECK(!on());
+    repeat(2);
+    CHECK(on());
+    repeat(40);                                            // held on: toggles only once
+    CHECK(on() && board.input == 0 && board.level == 10);
+    r.ir(RemoteCode::Menu); r.run(3000);                   // a short press does nothing
+    CHECK(on() && board.level == 10);
+    r.ir(RemoteCode::Menu); r.run(107); repeat(5);
+    r.ir(RemoteCode::Up); r.run(107); repeat(3);           // another button ends the hold
+    CHECK(on());
+    r.run(500);
+    r.ir(RemoteCode::Menu); r.run(107); repeat(40);
+    CHECK(!on() && !r.amp.outputs().powerSupply && board.input == -1 && board.level == 0);
+    r.run(2500);
+    r.amp.takeSaveRequest();
+    CHECK(r.amp.canSleep());
+}
+
 void save() {
     Rig r;
     r.on();
@@ -337,7 +368,7 @@ void sleep() {
 #define T(name) {#name, name}
 const struct { const char* name; void (*run)(); } tests[] = {
     T(volume_steps), T(spin_speed), T(inputs), T(remote_frames), T(remote_repeat), T(transitions),
-    T(fast_spin), T(input_switch), T(input_return), T(mute), T(remote_volume), T(power), T(save),
+    T(fast_spin), T(input_switch), T(input_return), T(mute), T(remote_volume), T(power), T(remote_power), T(save),
     T(wake_steps), T(bus_traffic), T(sleep)};
 
 }  // namespace
