@@ -74,12 +74,12 @@ The READMEs are in Czech; keep them that way. The root `README.md` describes use
 
 Two related boards live in their own repositories (also EAGLE, Czech documentation):
 
-- [input_selector](https://github.com/StavJi/input_selector) (Input Selector mkVII): the relay board on `CON2`, two 74HC595 with input and attenuator relays. Its `docs/DOKUMENTACE.md` has the bit table and the timing rules for firmware.
+- [input_selector](https://github.com/StavJi/input_selector) (Input Selector mkV and mkVII): the relay board on `CON2`, two 74HC595 with input and attenuator relays. Its `docs/DOKUMENTACE.md` has the bit table and the timing rules for firmware.
 - [PreAmpPSU](https://github.com/StavJi/PreAmpPSU) (ozreg III): mains supply. 5 V standby is always on (`K3` to `K2`); PSU_ON through `CON1` switches the transformers, including the 8 V that feeds `K5` and the analog part of the relay board. `K12` there has + on pin 1, `K5` here has + on pin 2, so that cable is not 1:1.
 
-The mkVII schematic and its documentation disagree with the built relay board in bits 3-6. The owner measured the board with a continuity tester (2027-01-01) and reported that it matches the firmware, so do not "fix" `RelaySequencer.cpp` to match the schematic. The input LEDs on the relay board confirm the input bits, and the original C firmware used the same map.
+The built relay board is an older revision, **mkV**, and the firmware is written for it. The newer mkVII has bits 3-6 in a different order, so do not "fix" `RelaySequencer.cpp` to match it; a mkVII board would need a different bit map. The `input_selector` README lists the required changes. Confirmed by the mkV EAGLE files, the resistor order on the board, a continuity test and the original C firmware. mkV also has the coils of the input relays (K1, K2, K6) reversed; on the built board this is corrected with wires.
 
-| Bit | Firmware and built board | mkVII schematic |
+| Bit | Firmware and mkV (built board) | mkVII |
 |---|---|---|
 | 3 | input 1 | 16 dB attenuate |
 | 4 | 16 dB attenuate | 8 dB bypass |

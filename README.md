@@ -184,10 +184,11 @@ Náhledy jsou vykreslené ze souborů EAGLE a slouží jen pro orientaci.
 
 #### CON2: deska s relé
 
-Deska Input Selector mkVII má na svém `CON1` stejné pořadí vývodů, kabel je tedy 1:1. Názvy zemí jsou
+Deska [Input Selector](https://github.com/StavJi/input_selector) (mkV i mkVII) má na svém `CON1`
+stejné pořadí vývodů, kabel je tedy 1:1. Firmware je pro mkV, pro mkVII je nutné ho upravit. Názvy zemí jsou
 ale na obou deskách prohozené.
 
-| Pin | Signál | Název země na mkVII |
+| Pin | Signál | Název země na přepínači |
 |---|---|---|
 | 1, 3 | `AGND`, analogová zem | `GND` |
 | 2 | `+5V/1`, analogové napájení | |
@@ -226,7 +227,7 @@ Krystal 16 MHz je na desce osazený, firmware ale běží z vnitřního oscilát
 #### Analogový vstup
 
 `ANALOG_IN` jde přes dělič 8k2 / 8k2 a diodový omezovač na PA0. Kondenzátor C4 (10 nF) omezuje
-pásmo. S deskou mkVII, která má na výstupu sériový odpor 10 kΩ, vychází přenos asi 0,31 a mezní
+pásmo. S přepínačem, který má na výstupu sériový odpor 10 kΩ, vychází přenos asi 0,31 a mezní
 kmitočet asi 2,8 kHz. Klidových 1,6 V tedy dá na převodníku asi 0,5 V. Firmware převodník zatím
 nepoužívá.
 
@@ -257,9 +258,11 @@ Zjištěno kontrolou schématu, desky a katalogových listů, ne měřením.
 7. **Objednací čísla v atributech nesedí s hodnotami.** R39 má být 0 Ω, ale uvedený WCR1206-9K1FI
    je 9,1 kΩ. Kondenzátory C26, C27, C29, C40, C58, C61, C63 a C67 mají čísla pro 1206, na desce je 0805.
    TVS1 a TVS2 mají uvedený SMCJ12CA místo SMCJ5CA. Objednávej podle tabulky níže.
-8. **Bity relé a schéma mkVII.** Schéma desky Input Selector mkVII má vstup 1 na bitu 6, 8 dB na bitech 5
-   a 4 a 16 dB na bitech 3 a 2. Postavená deska se od něj liší a odpovídá firmwaru, viz [Relé](#relé).
-   U jiného kusu to před připojením ověř. Ostatní bity souhlasí.
+8. **Firmware je pro reléovou desku mkV, ne mkVII.** Postavená deska je Input Selector mkV. Novější mkVII
+   má vstup 1 na bitu 6, 8 dB na bitech 5 a 4 a 16 dB na bitech 3 a 2, firmware by se pro ni musel
+   [upravit](https://github.com/StavJi/input_selector#související-desky),
+   viz [Relé](#relé). Ostatní bity souhlasí. Návrh mkV má navíc obráceně zapojené cívky relé vstupů,
+   na postavené desce je to opravené drátky.
 
 ### Seznam součástek
 

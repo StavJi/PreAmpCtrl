@@ -64,10 +64,11 @@ Spodní strana při pohledu zespodu, po třetinách:
 
 ### CON2: deska s relé
 
-Deska Input Selector mkVII má na svém `CON1` stejné pořadí vývodů, kabel je tedy 1:1. Názvy zemí jsou
+Deska [Input Selector](https://github.com/StavJi/input_selector) (mkV i mkVII) má na svém `CON1`
+stejné pořadí vývodů, kabel je tedy 1:1. Firmware je pro mkV, pro mkVII je nutné ho upravit. Názvy zemí jsou
 ale na obou deskách prohozené.
 
-| Pin | Signál | Název země na mkVII |
+| Pin | Signál | Název země na přepínači |
 |---|---|---|
 | 1, 3 | `AGND`, analogová zem | `GND` |
 | 2 | `+5V/1`, analogové napájení | |
@@ -106,7 +107,7 @@ Krystal 16 MHz je na desce osazený, firmware ale běží z vnitřního oscilát
 ### Analogový vstup
 
 `ANALOG_IN` jde přes dělič 8k2 / 8k2 a diodový omezovač na PA0. Kondenzátor C4 (10 nF) omezuje
-pásmo. S deskou mkVII, která má na výstupu sériový odpor 10 kΩ, vychází přenos asi 0,31 a mezní
+pásmo. S přepínačem, který má na výstupu sériový odpor 10 kΩ, vychází přenos asi 0,31 a mezní
 kmitočet asi 2,8 kHz. Klidových 1,6 V tedy dá na převodníku asi 0,5 V. Firmware převodník zatím
 nepoužívá.
 
