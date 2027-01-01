@@ -23,6 +23,8 @@ A new test function must be added both to the table in `logic_tests.cpp` and to 
 
 Flashing connects under reset because the sleeping processor does not answer on SWD, so the ST-Link needs NRST wired. Debug on hardware with the `Debug` preset; only it keeps the debug interface alive in STOP.
 
+`firmware/PreAmpCtrl_mkV.hex` is a committed copy of the Release build. Refresh it from `build/Release/PreAmpControler.hex` when releasing a new version, after the tests pass.
+
 ## CubeMX-generated code
 
 `Core/` is CubeMX output; edit only between `USER CODE BEGIN/END` markers. `main.c` stays C and only calls `App_Init()` / `App_Loop()`. The root `CMakeLists.txt` globs this folder.

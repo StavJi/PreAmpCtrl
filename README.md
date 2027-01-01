@@ -101,6 +101,15 @@ cmake --build --preset Release --target flash  # nahrání přes ST-Link
 Procesor většinu času spí a přes SWD pak neodpovídá, proto se nahrává s připojením pod resetem.
 Programátor musí mít zapojený i signál NRST. Bez něj lze nahrávat jen krátce po probuzení.
 
+Bez překladu lze nahrát hotový soubor [`firmware/PreAmpCtrl_mkV.hex`](firmware/PreAmpCtrl_mkV.hex). Je jen pro
+reléovou desku mkV. Stačí k tomu STM32CubeProgrammer:
+
+```bash
+STM32_Programmer_CLI -c port=SWD mode=UR freq=480 -w firmware/PreAmpCtrl_mkV.hex -v -rst
+```
+
+Pokud kontrola po zápisu hlásí chybu, zkontroluj kabel programátoru a nahraj firmware znovu.
+
 Pro ladění použij preset `Debug`, ve kterém zůstává ladicí rozhraní aktivní i ve spánku. Při prvním spuštění každého presetu si CMake stáhne knihovny HAL
 a CMSIS z GitHubu ST, takže je potřeba internet.
 
@@ -337,6 +346,7 @@ Zjištěno kontrolou schématu, desky a katalogových listů, ne měřením.
 | `App/Hal` | EEPROM, IR přijímač a uspávání |
 | `App/App.cpp` | propojení logiky s hardwarem |
 | `Core`, `PreAmpControler.ioc` | kód a nastavení z CubeMX |
+| `firmware` | přeložený firmware k nahrání |
 | `hardware` | schéma `.sch`, deska `.brd` (EAGLE 7.6) a náhledy |
 | `cmake` | nastavení překladače a stažení knihoven ST |
 | `tests` | testy na PC |
