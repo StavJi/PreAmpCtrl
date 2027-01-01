@@ -6,7 +6,11 @@ Firmware řídicí desky audio předzesilovače s mikrokontrolérem STM32F103C8T
 Aplikace je v C++20, nastavení pinů a periferií generuje STM32CubeMX a překládá se přes CMake.
 Repozitář obsahuje i [návrh desky](#hardware) pro EAGLE.
 
-![Řídicí deska On-Off IV](hardware/img/deska_horni.png)
+![Postavený předzesilovač](hardware/img/foto_predzesilovac.jpg)
+
+*Postavený předzesilovač. Vlevo transformátor, vedle něj zdroj [ozreg III](https://github.com/StavJi/PreAmpPSU),
+vpravo nahoře přepínač vstupů s útlumem [Input Selector mkV](https://github.com/StavJi/input_selector), pod ním
+moduly Actidamp a HYPA 1. Dole u předního panelu je řídicí deska On-Off IV.*
 
 > **Stav:** první verze po přepisu z C. Logika je pokrytá testy na PC. Na skutečné desce jsou vyzkoušené
 > ovládání, Apple Remote A1294, ukládání, vstupy a hlasitost, zatím ne `REMOTE_IN` a `REMOTE_OUT`.
@@ -162,6 +166,10 @@ plochým kabelem přes `CON2`.
 | [![Napájení](hardware/img/schema_napajeni.png)](hardware/img/schema_napajeni.png)<br/>Napájení | [![Enkodéry](hardware/img/schema_enkodery.png)](hardware/img/schema_enkodery.png)<br/>Enkodéry |
 | [![Tlačítka a IR](hardware/img/schema_tlacitka_ir.png)](hardware/img/schema_tlacitka_ir.png)<br/>LED, tlačítko a IR přijímač | [![EEPROM a analog](hardware/img/schema_eeprom_analog.png)](hardware/img/schema_eeprom_analog.png)<br/>EEPROM a analogový vstup |
 | [![UART](hardware/img/schema_uart.png)](hardware/img/schema_uart.png)<br/>UART | |
+
+Horní strana celé desky:
+
+![Řídicí deska On-Off IV](hardware/img/deska_horni.png)
 
 Horní strana po třetinách, zleva doprava:
 
